@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>DIMF Auto Poster - browser demo</title>
+<style>
+  body { margin: 0 auto; max-width: 1000px; padding: 16px; background: #1f1f2b; color: #e6e6ee; font: 15px/1.5 system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font-size: 22px; }
+  a { color: #a9c4ff; }
+  code { background: #34344a; padding: 1px 5px; border-radius: 3px; }
+  .notice { border-left: 4px solid #d9c07a; background: #2c2c3d; padding: 8px 12px; margin: 0 0 12px; }
+  #status { margin: 0 0 8px; }
+  #scroller { overflow-x: auto; }
+  #display { width: 1000px; height: 760px; background: #14141c; }
+  footer { margin-top: 12px; color: #b4b4c4; }
+</style>
+</head>
+<body>
+<h1>DIMF Auto Poster</h1>
+<p class="notice"><strong>This is a demo with fictional data.</strong> Every person, date, and post is made up.
+Posts stay in this tab, are never shared to a social network, and reset when you reload.</p>
+<p id="status" role="status">Starting the Java app.</p>
+<div id="scroller"><div id="display"></div></div>
+<ul>
+  <li>Log in with <code>user</code> / <code>pass</code> (already filled in) or create a throwaway account.</li>
+  <li>Generated posts come from a canned template, not an AI model.</li>
+  <li>To attach an image, type <code>http://demo.test/candle.png</code>, <code>http://demo.test/star.png</code>, or <code>http://demo.test/sunrise.png</code>.</li>
+  <li>Excel export and opening social network share pages are turned off.</li>
+</ul>
+<footer>The original Java Swing desktop client, running unmodified.
+<a href="https://cheerpj.com" target="_blank" rel="noopener">Built with CheerpJ</a>.
+<a href="https://github.com/natewbrooks/dimf-autoposter" target="_blank" rel="noopener">Source on GitHub</a>.</footer>
+<script src="https://cjrtnc.leaningtech.com/4.2/loader.js"></script>
+<script>
+(async () => {
+  const status = document.getElementById('status')
+  try {
+    await cheerpjInit({ version: 11, status: 'splash', clipboardMode: 'system' })
+    cheerpjCreateDisplay(-1, -1, document.getElementById('display'))
+    status.textContent = 'The first load can take up to a minute. Reload the page if it stalls. A desktop browser works best.'
+    // `/app/` maps to the web server root, so the path must include the repo name on GitHub Pages.
+    const folder = new URL('.', location.href).pathname
+    await cheerpjRunJar('/app' + folder + 'dimf-autoposter.jar')
+    status.textContent = 'The app was closed. Reload the page to start again.'
+  } catch (error) {
+    console.error(error)
+    status.textContent = 'The demo could not start. Reload the page or try another browser.'
+  }
+})()
+</script>
+</body>
+</html>
