@@ -33,6 +33,7 @@ import org.json.JSONObject;
  */
 public class DemoMain {
     private static final String IMAGE_HOST = "demo.test";
+    private static final String AI_URL = "https://natewbrooks.com/api/memorial";
     private static final String[] IMAGES = { "candle.png", "star.png", "sunrise.png" };
     private static final String[] TEMPLATES = {
         "Today we remember %1$s, who passed on %2$s. Known to family and friends for quiet leadership and steady "
@@ -158,6 +159,30 @@ public class DemoMain {
             + TEMPLATE_FOOTER;
     }
 
+    /** Asks the portfolio server for an AI memorial. Falls back to a template if it is unavailable. */
+    private static String writeMemorial(String query) {
+        int split = query.lastIndexOf(' ');
+        try {
+            HttpURLConnection connection = (HttpURLConnection) new URL(AI_URL).openConnection();
+            connection.setRequestMethod("POST");
+            connection.setRequestProperty("Content-Type", "application/json");
+            connection.setDoOutput(true);
+            try (OutputStream out = connection.getOutputStream()) {
+                out.write(new JSONObject()
+                    .put("name", query.substring(0, split))
+                    .put("date", query.substring(split + 1))
+                    .toString().getBytes("UTF-8"));
+            }
+            try (InputStream in = connection.getInputStream()) {
+                return new JSONObject(new String(in.readAllBytes(), "UTF-8")).getString("content")
+                    + "\n\n[Written by AI for this demo. Details may be wrong.]";
+            }
+        } catch (IOException | RuntimeException e) {
+            System.out.println("AI unavailable, using a template: " + e);
+            return generate(query);
+        }
+    }
+
     private static class DemoConnection extends HttpURLConnection {
         private final ByteArrayOutputStream request = new ByteArrayOutputStream();
         private byte[] response;
@@ -186,6 +211,12 @@ public class DemoMain {
 
         @Override
         public int getResponseCode() throws IOException {
+            if (response == null && url.getPath().startsWith("/api/ai")) {
+                // Outside the lock, so a slow AI reply does not freeze the app.
+                responseCode = 200;
+                response = new JSONObject().put("response", writeMemorial(body().getString("q")))
+                    .toString().getBytes("UTF-8");
+            }
             if (response == null) {
                 synchronized (DemoMain.class) {
                     responseCode = 200;
@@ -251,8 +282,6 @@ public class DemoMain {
                 case "GET google/search":
                     // The client splits this string by hand, so key order and spacing matter.
                     return "{\"q\":" + JSONObject.quote(query()) + ",\"summary\":\"Demo search result\"}";
-                case "POST ai":
-                    return "{\"response\":" + JSONObject.quote(generate(body().getString("q"))) + "}";
                 case "GET google/images": {
                     JSONArray thumbnails = new JSONArray();
                     for (String image : IMAGES) {
