@@ -8,7 +8,7 @@ This project provides a Java Swing GUI and FastAPI backend for generating and ma
 
 ## Browser Demo
 
-Try the original Java client at https://natewbrooks.github.io/dimf-autoposter/. It runs in the browser with [CheerpJ](https://cheerpj.com) and uses fictional, in-memory data instead of the FastAPI and MySQL backend.
+Try the original Java client at https://natewbrooks.com/dimf-autoposter/. It runs in the browser with [CheerpJ](https://cheerpj.com) and uses fictional, in-memory data instead of the FastAPI and MySQL backend.
 
 GitHub Pages serves the `docs/` folder. After changing the client or `demo/`, rebuild `docs/dimf-autoposter.jar` with `demo/build.sh`. This needs JDK 11 or newer, but not Maven.
 
